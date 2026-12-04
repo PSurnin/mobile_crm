@@ -32,3 +32,7 @@ class RequiredFieldMissing(DomainError):
         self.field = field
         self.status = status
         super().__init__(f"'{field}' is required to move a lead to '{status.value}'")
+
+class InvalidPeriod(DomainError):
+    def __init__(self):
+        super().__init__("Invalid period selected. Date_from must be earlier than date_to")

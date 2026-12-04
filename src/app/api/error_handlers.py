@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.app.core.exceptions import (
     LeadNotFound, LeadStatusError, InvalidStatusTransition,
     EmailAlreadyRegistered, InvalidCredentials, RequiredFieldMissing,
+    InvalidPeriod,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,12 @@ async def invalid_transition_handler(request: Request, exc: InvalidStatusTransit
     )
 
 async def required_field_missing_handler(request: Request, exc: RequiredFieldMissing) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": str(exc)},
+    )
+
+async def invalid_period_handler(request: Request, exc: InvalidPeriod) -> JSONResponse:
     return JSONResponse(
         status_code=422,
         content={"detail": str(exc)},
@@ -60,3 +67,4 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(EmailAlreadyRegistered, invalid_email_handler)
     app.add_exception_handler(InvalidCredentials, invalid_credentials_handler)
     app.add_exception_handler(SQLAlchemyError, db_error_handler)
+    app.add_exception_handler(InvalidPeriod, invalid_period_handler)

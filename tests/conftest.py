@@ -10,6 +10,7 @@ from src.app.core.db.models.leads import LeadModel
 from src.app.services.leads.leads_service import LeadService
 from src.app.main import app
 from src.app.core.db.database import get_session
+from src.app.core.schemas.leads import LeadCreate, LeadStatusUpdate, LeadStatus
 from src.app.api.dependencies import get_current_user
 
 @pytest_asyncio.fixture
@@ -69,3 +70,9 @@ def make_lead(session, test_user):
         await session.refresh(lead)
         return lead
     return _make
+
+@pytest_asyncio.fixture
+async def in_progress_lead(lead_service):
+    lead = await lead_service.create_lead(LeadCreate(name="Lead", phone="1", email="lead@test.com"))
+    await lead_service.update_lead_status(lead.public_id, LeadStatusUpdate(status=LeadStatus.in_progress))
+    return lead
