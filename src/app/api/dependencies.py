@@ -5,7 +5,10 @@ from src.app.core.db.database import get_session
 from src.app.core.db.models.users import UserModel
 from src.app.core.security import decode_token
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/auth/token",
+    description="Enter email into username field",
+)
 
 async def get_current_user(
     token: str = Depends(oauth2_scheme),
