@@ -34,3 +34,9 @@ class LeadStatusUpdate(BaseModel):
 class BotLeadCreate(LeadCreate):
     invite_token: str
     telegram_id: int
+
+class LeadStats(BaseModel):
+    won: int
+    lost: int
+    revenue: Decimal
+    conversion: float | None

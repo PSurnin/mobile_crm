@@ -1,7 +1,7 @@
 from typing import Annotated
-
+from pydantic import AwareDatetime
 from fastapi import APIRouter, Query
-from src.app.core.schemas.leads import LeadCreate, Lead, LeadStatusUpdate, LeadStatus
+from src.app.core.schemas.leads import LeadCreate, Lead, LeadStatusUpdate, LeadStatus, LeadStats
 from src.app.services.leads.leads_service import LeadService
 from src.app.repositories.leads import LeadRepository
 from src.app.core.db.database import get_session
@@ -56,3 +56,11 @@ async def delete_lead(
     service: LeadService = Depends(get_lead_service),
 ):
     await service.delete_lead(public_id)
+
+@router.get("/stats", response_model=LeadStats)
+async def get_stats(
+    date_from: AwareDatetime | None = None,
+    date_to: AwareDatetime | None = None,
+    service: LeadService = Depends(get_lead_service),
+):
+    return await service.get_stats(date_from, date_to)

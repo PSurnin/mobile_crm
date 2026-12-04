@@ -1,6 +1,9 @@
+from datetime import datetime
+
 from src.app.core.db.models.leads import LeadModel
 from src.app.core.schemas.leads import LeadCreate, LeadStatus
-from sqlalchemy import select
+from sqlalchemy import select, Row
+from sqlalchemy.sql import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 class LeadRepository:
@@ -58,3 +61,28 @@ class LeadRepository:
     async def delete(self, lead: LeadModel) -> None:
         await self.session.delete(lead)
         await self.session.commit()
+
+    async def get_stats(
+            self,
+            assigned_to:int,
+            date_from: datetime,
+            date_to: datetime,
+        ) -> Row:
+
+        won = LeadModel.status == LeadStatus.won
+        lost = LeadModel.status == LeadStatus.lost
+        query = select(
+            func.count().filter(won).label("won"),
+            func.count().filter(lost).label("lost"),
+            func.coalesce(
+                func.sum(LeadModel.amount).filter(won),
+                0,
+            ).label("won_amount"),
+            ).where(
+                LeadModel.assigned_to == assigned_to,
+                LeadModel.status.in_([LeadStatus.won, LeadStatus.lost]),
+                LeadModel.closed_at >= date_from,
+                LeadModel.closed_at < date_to,
+            )
+        result = await self.session.execute(query)
+        return result.one()

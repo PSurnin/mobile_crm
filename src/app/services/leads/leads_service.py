@@ -1,8 +1,11 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import logging
 
-from src.app.core.exceptions import LeadStatusError, LeadNotFound, InvalidStatusTransition, RequiredFieldMissing
-from src.app.core.schemas.leads import LeadCreate, LeadStatus, LeadStatusUpdate
+from src.app.core.exceptions import (
+    LeadStatusError, LeadNotFound, InvalidStatusTransition, 
+    RequiredFieldMissing, InvalidPeriod,
+)
+from src.app.core.schemas.leads import LeadCreate, LeadStats, LeadStatus, LeadStatusUpdate
 from src.app.services.leads.state_machine import can_transition
 from src.app.core.db.models.leads import LeadModel
 from src.app.repositories.leads import LeadRepository
@@ -63,3 +66,26 @@ class LeadService:
         lead = await self.get_lead_or_404(public_id)
 
         return await self.repo.delete(lead)
+
+    async def get_stats(
+            self,
+            date_from: datetime | None = None,
+            date_to: datetime | None = None
+        ) -> LeadStats:
+        now = datetime.now(timezone.utc)
+        date_to = date_to or now
+        date_from = date_from or date_to - timedelta(days=30)
+        if date_from >= date_to:
+            raise InvalidPeriod()
+        lead_stats = await self.repo.get_stats(self.user_id, date_from, date_to)
+        closed_count = lead_stats.won + lead_stats.lost
+        conversion = None
+        if closed_count:
+            conversion = round(lead_stats.won / closed_count, 3)
+
+        return LeadStats(
+            won=lead_stats.won,
+            lost=lead_stats.lost,
+            revenue=lead_stats.won_amount,
+            conversion=conversion,
+        )
