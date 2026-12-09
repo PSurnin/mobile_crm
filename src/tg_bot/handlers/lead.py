@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
+import httpx
 from src.tg_bot.services.lead_service import create_lead
 from src.tg_bot.handlers.start import LeadForm
 from src.tg_bot.keyboards.reply import phone_request_keyboard, remove_keyboard
@@ -54,15 +55,18 @@ async def _process_phone(message: Message, state: FSMContext, phone: str | None)
 async def handle_email(message: Message, state: FSMContext):
     data = await state.get_data()
     invite_token = data.get("invite_token")
+    if not isinstance(invite_token, str) or not invite_token.strip():
+        await message.answer(
+            "Приглашение не найдено. Откройте ссылку от менеджера.",
+            reply_markup=remove_keyboard(),
+        )
+        return
+
     name = data.get("name")
     phone = validate_phone(data.get("phone"))
-    if (
-        not isinstance(invite_token, str) or not invite_token.strip()
-        or not isinstance(name, str) or not name.strip()
-        or phone is None
-    ):
+    if not isinstance(name, str) or not name.strip() or phone is None:
         await message.answer(
-            "Данные анкеты неполные. Откройте пригласительную ссылку заново.",
+            "Данные анкеты неполные. Отправьте /start, чтобы заполнить её заново.",
             reply_markup=remove_keyboard(),
         )
         return
@@ -72,16 +76,25 @@ async def handle_email(message: Message, state: FSMContext):
         await message.answer("Введите корректный email:", reply_markup=remove_keyboard())
         return
 
-    result = await create_lead(
-        invite_token=invite_token,
-        name=name,
-        phone=phone,
-        email=email,
-        telegram_id=message.from_user.id,
-    )
-    if result is None:
+    try:
+        result = await create_lead(
+            invite_token=invite_token,
+            name=name,
+            phone=phone,
+            email=email,
+            telegram_id=message.from_user.id,
+        )
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            await state.clear()
+            await message.answer(
+            "Не удалось отправить заявку, откройте ссылку заново.",
+            reply_markup=remove_keyboard(),
+        )
+        return
+    except httpx.RequestError:
         await message.answer(
-            "Не удалось подтвердить отправку заявки. Анкета сохранена.",
+            "Не удалось подтвердить отправку заявки.",
             reply_markup=remove_keyboard(),
         )
         return
