@@ -14,7 +14,8 @@ over HTTP** (bot → API):
 
 1. A manager registers and logs in (JWT auth).
 2. `GET /users/invite-link` returns a personal `t.me/<bot>?start=<token>` link.
-3. A prospect opens the link; the bot collects **name → phone → email**.
+3. A prospect opens the link and enters their **name, phone and email**.
+   Sending `/start` during the form starts it over with the same invitation.
 4. The bot posts the lead to `POST /bot/leads/` (authenticated with a shared
    secret header); the API creates it **assigned to that manager**.
 5. The manager lists their leads and moves each through the status flow
@@ -64,7 +65,8 @@ Requirements: Docker + Docker Compose, and a Telegram bot token from
      ```bash
      python -c "import secrets; print(secrets.token_hex(32))"
      ```
-   - `TELEGRAM_BOT_TOKEN` and `BOT_USERNAME` from BotFather.
+   - `TELEGRAM_BOT_TOKEN` and `BOT_USERNAME` for the same bot in BotFather.
+     Set `BOT_USERNAME` to the bot's public username without the `@` prefix.
 3. Start everything:
    ```bash
    docker compose up --build
