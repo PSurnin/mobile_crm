@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявки · miniCRM</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">m</span>miniCRM</div>
+      <div id="account-actions" class="actions" hidden>
+        <button id="open-invite" type="button" class="button secondary">Ссылка для клиентов</button>
+        <button id="logout" type="button" class="button quiet">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="login-view" class="panel login-panel" aria-labelledby="login-title">
+      <h1 id="login-title">Вход в кабинет</h1>
+      <form id="login-form" method="post">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button primary" type="submit">Войти</button>
+        <p id="login-error" class="message error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="page-heading">
+        <h1 id="workspace-title">Заявки</h1>
+        <button id="refresh" type="button" class="button secondary">Обновить</button>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel list-panel" aria-label="Список заявок">
+          <div id="filters" class="filters" role="group" aria-label="Фильтр по статусу">
+            <button type="button" data-status="" aria-pressed="false">Все</button>
+            <button type="button" data-status="new" aria-pressed="true">Новые</button>
+            <button type="button" data-status="in_progress" aria-pressed="false">В работе</button>
+            <button type="button" data-status="won" aria-pressed="false">Выполнены</button>
+            <button type="button" data-status="lost" aria-pressed="false">Отклонены</button>
+          </div>
+          <p id="list-message" class="message list-message" role="status"></p>
+          <ul id="lead-list" class="lead-list" aria-label="Заявки"></ul>
+          <nav id="pagination" class="pagination" aria-label="Страницы заявок" hidden>
+            <button id="previous" type="button" class="button secondary">Назад</button>
+            <span id="page-number"></span>
+            <button id="next" type="button" class="button secondary">Далее</button>
+          </nav>
+        </section>
+
+        <section id="lead-card" class="panel detail-panel" aria-labelledby="detail-title">
+          <div class="detail-heading">
+            <h2 id="detail-title" tabindex="-1">Карточка заявки</h2>
+            <span id="detail-status" class="badge" hidden></span>
+          </div>
+          <p id="detail-placeholder" class="message">Выберите заявку из списка.</p>
+          <div id="detail-content" hidden>
+            <dl class="contacts">
+              <dt>Телефон</dt><dd><a id="detail-phone"></a></dd>
+              <dt>Email</dt><dd><a id="detail-email"></a></dd>
+              <dt id="outcome-label" hidden></dt><dd id="outcome-value" hidden></dd>
+            </dl>
+            <form id="status-form" class="status-form" hidden>
+              <label for="status">Изменить статус</label>
+              <select id="status" required></select>
+              <div id="amount-field" hidden>
+                <label for="amount">Сумма</label>
+                <input id="amount" inputmode="decimal" placeholder="Например, 2500,00">
+              </div>
+              <div id="reason-field" hidden>
+                <label for="reason">Причина отказа</label>
+                <textarea id="reason" rows="3"></textarea>
+              </div>
+              <button id="save-status" type="submit" class="button primary">Сохранить</button>
+            </form>
+            <p id="detail-message" class="message" role="status"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="invite-dialog" aria-labelledby="invite-title">
+    <form method="dialog" class="detail-heading">
+      <h2 id="invite-title">Ссылка для клиентов</h2>
+      <button class="button quiet" type="submit">Закрыть</button>
+    </form>
+    <label for="invite-url">Приглашение в Telegram</label>
+    <div class="invite-controls">
+      <input id="invite-url" type="url" readonly>
+      <button id="copy-invite" type="button" class="button primary" disabled>Скопировать</button>
+    </div>
+    <p id="invite-message" class="message" role="status"></p>
+  </dialog>
+</body>
+</html>

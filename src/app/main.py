@@ -1,7 +1,9 @@
 import time
 import logging
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 from src.app.api import router
 from src.app.api.error_handlers import register_error_handlers
 from src.app.core.db.database import engine
@@ -18,6 +20,14 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
+app.mount(
+    "/manager",
+    StaticFiles(
+        directory=Path(__file__).resolve().parents[1] / "manager_ui",
+        html=True,
+    ),
+    name="manager",
+)
 
 @app.middleware("http")
 async def timing_middleware(request: Request, call_next):
