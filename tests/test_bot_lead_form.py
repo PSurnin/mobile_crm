@@ -68,10 +68,23 @@ async def test_invalid_invite_clears_form_and_requires_new_link(
     assert await state.get_state() is None
 
 
-async def test_api_timeout_keeps_form(lead_handler, lead_form, monkeypatch):
+@pytest.mark.parametrize(
+    "post_result",
+    [
+        pytest.param(httpx.ReadTimeout("API response timed out"), id="read-timeout"),
+        pytest.param(
+            httpx.Response(
+                500,
+                request=httpx.Request("POST", "http://api.test/bot/leads/"),
+            ),
+            id="http-500",
+        ),
+    ],
+)
+async def test_api_failure_keeps_form(lead_handler, lead_form, monkeypatch, post_result):
     message, state = lead_form
     draft = await state.get_data()
-    post = AsyncMock(side_effect=httpx.ReadTimeout("API response timed out"))
+    post = AsyncMock(side_effect=[post_result])
     monkeypatch.setattr(httpx.AsyncClient, "post", post)
 
     await lead_handler(message, state)

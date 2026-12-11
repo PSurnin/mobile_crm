@@ -77,26 +77,20 @@ async def handle_email(message: Message, state: FSMContext):
         return
 
     try:
-        result = await create_lead(
+        await create_lead(
             invite_token=invite_token,
             name=name,
             phone=phone,
             email=email,
             telegram_id=message.from_user.id,
         )
-    except httpx.HTTPStatusError as exc:
-        if exc.response.status_code == 404:
+    except httpx.HTTPError as exc:
+        if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 404:
             await state.clear()
-            await message.answer(
-            "Не удалось отправить заявку, откройте ссылку заново.",
-            reply_markup=remove_keyboard(),
-        )
-        return
-    except httpx.RequestError:
-        await message.answer(
-            "Не удалось подтвердить отправку заявки.",
-            reply_markup=remove_keyboard(),
-        )
+            reply = "Не удалось отправить заявку, откройте ссылку заново."
+        else:
+            reply = "Не удалось подтвердить отправку заявки."
+        await message.answer(reply, reply_markup=remove_keyboard())
         return
 
     await state.clear()
